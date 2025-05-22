@@ -44,6 +44,20 @@ async function run() {
       res.send(result);
     });
 
+    app.put('/groups/:id', async (req, res) => {
+            const id = req.params.id;
+            const filter = { _id: new ObjectId(id) }
+            const options = { upsert: true };
+            const updatedData = req.body;
+            const updatedDoc = {
+                $set: updatedData
+            }
+
+            const result = await groupsCollection.updateOne(filter, updatedDoc, options);
+
+            res.send(result);
+        })
+
     app.delete("/groups/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
