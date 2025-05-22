@@ -21,27 +21,33 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    
     await client.connect();
 
     const groupsCollection = client.db("hobbyDB").collection("groups");
 
-    app.get('/groups', async (req, res) => {
-            const result = await groupsCollection.find().toArray();
-            res.send(result);
-        });
+    app.get("/groups", async (req, res) => {
+      const result = await groupsCollection.find().toArray();
+      res.send(result);
+    });
 
-        app.delete('/groups/:id', async (req, res) => {
-            const id = req.params.id;
-            const query = { _id: new ObjectId(id) }
-            const result = await groupsCollection.deleteOne(query);
-            res.send(result);
-        })
+    app.get("/groups/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await groupsCollection.findOne(query);
+      res.send(result);
+    });
 
     app.post("/groups", async (req, res) => {
       const newGroup = req.body;
       //console.log(newGroup);
       const result = await groupsCollection.insertOne(newGroup);
+      res.send(result);
+    });
+
+    app.delete("/groups/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await groupsCollection.deleteOne(query);
       res.send(result);
     });
 
@@ -51,7 +57,6 @@ async function run() {
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
   } finally {
-    
     //await client.close();
   }
 }
